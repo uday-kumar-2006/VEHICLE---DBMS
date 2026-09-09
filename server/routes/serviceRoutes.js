@@ -1,11 +1,1 @@
-const express = require('express');
-const router = express.Router();
-const serviceController = require('../controllers/serviceController');
-
-router.get('/', serviceController.getAllServices);
-router.get('/:id', serviceController.getServiceById);
-router.post('/', serviceController.createService);
-router.put('/:id', serviceController.updateService);
-router.delete('/:id', serviceController.deleteService);
-
-module.exports = router;
+const express=require('express'); const router=express.Router(); const c=require('../controllers/serviceController'); const {requireAuth,requireRole}=require('../middleware/auth'); router.use(requireAuth); router.get('/',c.getAllServices); router.get('/:id',c.getServiceById); router.post('/',requireRole('admin'),c.createService); router.put('/:id',requireRole('admin'),c.updateService); router.delete('/:id',requireRole('admin'),c.deleteService); module.exports=router;
