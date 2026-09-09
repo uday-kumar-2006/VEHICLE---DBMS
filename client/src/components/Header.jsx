@@ -1,20 +1,2 @@
-import React from 'react';
-import { Bell, User } from 'lucide-react';
-
-const Header = () => {
-  return (
-    <header className="bg-white shadow-sm h-16 flex items-center justify-between px-6">
-      <div className="text-xl font-semibold text-gray-800">Vehicle Management Admin</div>
-      <div className="flex items-center space-x-4">
-        <button className="text-gray-500 hover:text-gray-700">
-          <Bell size={20} />
-        </button>
-        <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-800">
-          <User size={20} />
-        </div>
-      </div>
-    </header>
-  );
-};
-
-export default Header;
+import React,{useEffect,useState} from 'react'; import {Bell,Menu,Moon,Sun,User,LogOut} from 'lucide-react';
+const Header=({onMenuClick=()=>{}})=>{const [dark,setDark]=useState(()=>localStorage.getItem('vdms-theme')==='dark');const user=JSON.parse(localStorage.getItem('vdms-user')||'null');useEffect(()=>{document.documentElement.classList.toggle('dark',dark);localStorage.setItem('vdms-theme',dark?'dark':'light')},[dark]);const logout=()=>{localStorage.removeItem('vdms-token');localStorage.removeItem('vdms-user');location.href='/login'};return <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/90 px-4 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 sm:px-6"><div className="flex items-center gap-3"><button onClick={onMenuClick} className="rounded-lg p-2 lg:hidden" aria-label="Open navigation"><Menu size={22}/></button><div><p className="text-xs font-medium text-indigo-600">WORKSHOP CONTROL CENTER</p><h2 className="text-sm font-bold sm:text-base">Vehicle Management</h2></div></div><div className="flex items-center gap-2"><button className="relative rounded-lg p-2" aria-label="Notifications"><Bell size={19}/><span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500"/></button><button onClick={()=>setDark(v=>!v)} className="rounded-lg p-2" aria-label="Toggle dark mode">{dark?<Sun size={19}/>:<Moon size={19}/>}</button><div className="hidden sm:flex items-center gap-2 text-sm"><div className="h-8 w-8 grid place-items-center rounded-full bg-indigo-100"><User size={17}/></div><span className="max-w-28 truncate">{user?.name||'User'}</span></div><button onClick={logout} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Logout"><LogOut size={18}/></button></div></header>}; export default Header;

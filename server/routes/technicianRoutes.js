@@ -1,11 +1,1 @@
-const express = require('express');
-const router = express.Router();
-const technicianController = require('../controllers/technicianController');
-
-router.get('/', technicianController.getAllTechnicians);
-router.get('/:id', technicianController.getTechnicianById);
-router.post('/', technicianController.createTechnician);
-router.put('/:id', technicianController.updateTechnician);
-router.delete('/:id', technicianController.deleteTechnician);
-
-module.exports = router;
+const express=require('express'); const router=express.Router(); const c=require('../controllers/technicianController'); const {requireAuth,requireRole}=require('../middleware/auth'); router.use(requireAuth); router.get('/',c.getAllTechnicians); router.get('/:id',c.getTechnicianById); router.post('/',requireRole('admin'),c.createTechnician); router.put('/:id',requireRole('admin'),c.updateTechnician); router.delete('/:id',requireRole('admin'),c.deleteTechnician); module.exports=router;

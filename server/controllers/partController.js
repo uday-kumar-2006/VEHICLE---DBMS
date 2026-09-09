@@ -1,0 +1,7 @@
+const Part = require('../models/Part');
+exports.getAll = async (req,res) => { try { res.json(await Part.find().sort({name:1})); } catch(e){res.status(500).json({message:e.message});} };
+exports.create = async (req,res) => { try { res.status(201).json(await Part.create(req.body)); } catch(e){res.status(400).json({message:e.message});} };
+exports.update = async (req,res) => { try { const p=await Part.findByIdAndUpdate(req.params.id,req.body,{new:true,runValidators:true}); if(!p)return res.status(404).json({message:'Part not found'}); res.json(p); } catch(e){res.status(400).json({message:e.message});} };
+exports.remove = async (req,res) => { try { const p=await Part.findByIdAndDelete(req.params.id); if(!p)return res.status(404).json({message:'Part not found'}); res.json({message:'Part deleted'}); } catch(e){res.status(500).json({message:e.message});} };
+exports.adjustStock = async (req,res) => { try { const qty=Number(req.body.quantity); if(!Number.isInteger(qty)||qty===0)return res.status(400).json({message:'Quantity must be a non-zero integer'}); const p=await Part.findById(req.params.id); if(!p)return res.status(404).json({message:'Part not found'}); if(p.stock+qty<0)return res.status(400).json({message:'Insufficient stock'}); p.stock+=qty; await p.save(); res.json(p); } catch(e){res.status(400).json({message:e.message});} };
+exports.lowStock = async (req,res) => { try { res.json(await Part.find({active:true,$expr:{$lte:['$stock','$reorderLevel']}})); } catch(e){res.status(500).json({message:e.message});} };

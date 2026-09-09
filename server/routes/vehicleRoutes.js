@@ -1,11 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const vehicleController = require('../controllers/vehicleController');
-
-router.get('/', vehicleController.getAllVehicles);
-router.get('/:id', vehicleController.getVehicleById);
-router.post('/', vehicleController.createVehicle);
-router.put('/:id', vehicleController.updateVehicle);
-router.delete('/:id', vehicleController.deleteVehicle);
-
+const c = require('../controllers/vehicleController');
+const { requireAuth, requireRole } = require('../middleware/auth');
+router.use(requireAuth);
+router.get('/', c.getAllVehicles); router.get('/:id', c.getVehicleById);
+router.post('/', requireRole('admin'), c.createVehicle); router.put('/:id', requireRole('admin'), c.updateVehicle); router.delete('/:id', requireRole('admin'), c.deleteVehicle);
 module.exports = router;

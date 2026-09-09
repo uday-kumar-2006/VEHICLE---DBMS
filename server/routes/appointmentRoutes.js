@@ -1,11 +1,1 @@
-const express = require('express');
-const router = express.Router();
-const appointmentController = require('../controllers/appointmentController');
-
-router.get('/', appointmentController.getAllAppointments);
-router.get('/:id', appointmentController.getAppointmentById);
-router.post('/', appointmentController.createAppointment);
-router.put('/:id', appointmentController.updateAppointment);
-router.delete('/:id', appointmentController.deleteAppointment);
-
-module.exports = router;
+const express=require('express'); const router=express.Router(); const c=require('../controllers/appointmentController'); const {requireAuth,requireRole}=require('../middleware/auth'); router.use(requireAuth); router.get('/',c.getAllAppointments); router.get('/:id',c.getAppointmentById); router.post('/',requireRole('admin','customer'),c.createAppointment); router.put('/:id',requireRole('admin'),c.updateAppointment); router.delete('/:id',requireRole('admin'),c.deleteAppointment); module.exports=router;

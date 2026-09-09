@@ -1,34 +1,18 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-require('dotenv').config();
-
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('Connected to MongoDB database: vehicle_database'))
-  .catch((err) => console.error('MongoDB connection error:', err));
-
-// Routes
-app.use('/api/vehicles', require('./routes/vehicleRoutes'));
-app.use('/api/customers', require('./routes/customerRoutes'));
-app.use('/api/appointments', require('./routes/appointmentRoutes'));
-app.use('/api/services', require('./routes/serviceRoutes'));
-app.use('/api/technicians', require('./routes/technicianRoutes'));
-
-// Error handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Something went wrong!', error: err.message });
-});
-
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+const express=require('express'); const mongoose=require('mongoose'); const cors=require('cors'); require('dotenv').config();
+const app=express(); const PORT=process.env.PORT||5000;
+const allowedOrigin=process.env.CLIENT_ORIGIN||true;
+app.disable('x-powered-by');
+app.use(cors({origin:allowedOrigin,credentials:true}));
+app.use(express.json({limit:'1mb'})); app.use(express.urlencoded({extended:true,limit:'1mb'}));
+app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');next();});
+const hits=new Map();
+app.use((req,res,next)=>{const key=req.ip;const now=Date.now();const h=hits.get(key)||{count:0,start:now};if(now-h.start>60000){h.count=0;h.start=now;}h.count++;hits.set(key,h);if(h.count>120)return res.status(429).json({message:'Too many requests, try again later'});next();});
+mongoose.connect(process.env.MONGODB_URI).then(()=>console.log('Connected to MongoDB')).catch(err=>console.error('MongoDB connection error:',err));
+app.get('/api/health',(req,res)=>res.json({status:'ok',database:mongoose.connection.readyState===1?'connected':'disconnected',time:new Date().toISOString()}));
+app.use('/api/auth',require('./routes/authRoutes'));
+app.use('/api/vehicles',require('./routes/vehicleRoutes')); app.use('/api/customers',require('./routes/customerRoutes')); app.use('/api/appointments',require('./routes/appointmentRoutes')); app.use('/api/services',require('./routes/serviceRoutes')); app.use('/api/technicians',require('./routes/technicianRoutes'));
+app.use('/api/invoices',require('./routes/invoiceRoutes')); app.use('/api/parts',require('./routes/partRoutes')); app.use('/api/service-records',require('./routes/serviceRecordRoutes')); app.use('/api/notifications',require('./routes/notificationRoutes'));
+app.use((req,res)=>res.status(404).json({message:'Route not found'}));
+app.use((err,req,res,next)=>{console.error(err);res.status(err.status||500).json({message:process.env.NODE_ENV==='production'?'Internal server error':err.message});});
+if(require.main===module)app.listen(PORT,()=>console.log(`Server running on port ${PORT}`));
+module.exports=app;

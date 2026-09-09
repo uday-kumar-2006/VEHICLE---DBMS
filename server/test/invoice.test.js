@@ -1,0 +1,3 @@
+const test=require('node:test'); const assert=require('node:assert/strict'); const Invoice=require('../models/Invoice');
+test('invoice validation calculates subtotal and total',async()=>{const invoice=new Invoice({customer:'507f1f77bcf86cd799439011',vehicle:'507f1f77bcf86cd799439012',items:[{description:'Oil change',quantity:2,unitPrice:500},{description:'Filter',quantity:1,unitPrice:300}],tax:180});await invoice.validate();assert.equal(invoice.subtotal,1300);assert.equal(invoice.total,1480);});
+test('invoice rejects negative item price',async()=>{const invoice=new Invoice({customer:'507f1f77bcf86cd799439011',vehicle:'507f1f77bcf86cd799439012',items:[{description:'Bad',quantity:1,unitPrice:-1}]});await assert.rejects(invoice.validate());});

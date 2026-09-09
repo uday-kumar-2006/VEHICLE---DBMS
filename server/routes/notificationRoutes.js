@@ -1,0 +1,1 @@
+const router=require('express').Router(); const c=require('../controllers/notificationController'); const {requireAuth,requireRole}=require('../middleware/auth'); router.use(requireAuth); router.get('/',c.list); router.patch('/:id/read',c.markRead); router.patch('/read-all',c.markAllRead); router.post('/',requireRole('admin'),c.create); module.exports=router;
