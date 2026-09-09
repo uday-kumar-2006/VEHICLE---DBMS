@@ -1,0 +1,7 @@
+const Invoice = require('../models/Invoice');
+const Notification = require('../models/Notification');
+exports.getAll = async (req,res) => { try { res.json(await Invoice.find().populate('customer','customerName').populate('vehicle','vehicleNumber registrationNumber').sort({createdAt:-1})); } catch(e){res.status(500).json({message:e.message});} };
+exports.create = async (req,res) => { try { const invoice=await Invoice.create(req.body); res.status(201).json(invoice); } catch(e){res.status(400).json({message:e.message});} };
+exports.update = async (req,res) => { try { const invoice=await Invoice.findByIdAndUpdate(req.params.id,req.body,{new:true,runValidators:true}); if(!invoice)return res.status(404).json({message:'Invoice not found'}); if(invoice.status==='Paid') invoice.paidAt=invoice.paidAt||new Date(); await invoice.save(); res.json(invoice); } catch(e){res.status(400).json({message:e.message});} };
+exports.remove = async (req,res) => { try { const x=await Invoice.findByIdAndDelete(req.params.id); if(!x)return res.status(404).json({message:'Invoice not found'}); res.json({message:'Invoice deleted'}); } catch(e){res.status(500).json({message:e.message});} };
+exports.markPaid = async (req,res) => { try { const invoice=await Invoice.findByIdAndUpdate(req.params.id,{status:'Paid',paidAt:new Date()},{new:true}); if(!invoice)return res.status(404).json({message:'Invoice not found'}); res.json(invoice); } catch(e){res.status(400).json({message:e.message});} };
