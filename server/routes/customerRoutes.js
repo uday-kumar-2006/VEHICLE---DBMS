@@ -1,11 +1,1 @@
-const express = require('express');
-const router = express.Router();
-const customerController = require('../controllers/customerController');
-
-router.get('/', customerController.getAllCustomers);
-router.get('/:id', customerController.getCustomerById);
-router.post('/', customerController.createCustomer);
-router.put('/:id', customerController.updateCustomer);
-router.delete('/:id', customerController.deleteCustomer);
-
-module.exports = router;
+const express=require('express'); const router=express.Router(); const c=require('../controllers/customerController'); const {requireAuth,requireRole}=require('../middleware/auth'); router.use(requireAuth); router.get('/',c.getAllCustomers); router.get('/:id',c.getCustomerById); router.post('/',requireRole('admin'),c.createCustomer); router.put('/:id',requireRole('admin'),c.updateCustomer); router.delete('/:id',requireRole('admin'),c.deleteCustomer); module.exports=router;
